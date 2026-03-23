@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQUADUP | Elite Sports Network</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #020617; color: #f8fafc; overflow-x: hidden; }
+        .sport-italic { font-style: italic; text-transform: uppercase; }
+        .glass-card { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(16px); border: 1px solid rgba(59, 130, 246, 0.3); }
+        .btn-pro { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); transition: all 0.3s ease; font-weight: 900; }
+        .input-field { background: #0f172a; border: 1px solid #1e293b; color: white; border-radius: 0.75rem; padding: 0.75rem 1rem; outline: none; width: 100%; }
+        .tab-btn { padding: 0.5rem 1rem; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; border-bottom: 2px solid transparent; color: #64748b; }
+        .tab-active { border-bottom-color: #3b82f6; color: #3b82f6; }
+        #booking-modal { transition: background-image 0.6s ease-in-out; background-size: cover; background-position: center; }
+        .coming-soon { background: #ea580c; color: white; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <div id="auth-overlay" class="fixed inset-0 bg-slate-950 z-[100] flex items-center justify-center p-6 overflow-y-auto">
+        <div class="max-w-md w-full glass-card p-8 rounded-[2.5rem] space-y-4">
+            <div class="text-center mb-6">
+                <h1 class="text-4xl font-black sport-italic italic tracking-tighter text-white">SQUAD<span class="text-blue-500">UP</span></h1>
+                <p id="auth-title" class="text-[10px] text-blue-400 font-bold tracking-widest uppercase mt-1">Player Login</p>
+            </div>
+
+            <div id="login-box" class="space-y-3">
+                <input type="text" id="login-id" placeholder="Phone or Email" class="input-field">
+                <input type="password" id="login-pass" placeholder="Password" class="input-field">
+                <button onclick="handleLogin()" id="login-btn" class="w-full py-4 btn-pro text-white rounded-xl">Login</button>
+                <p class="text-center text-xs text-slate-500">New player? <span onclick="toggleAuth(false)" class="text-blue-400 cursor-pointer underline">Register</span></p>
+            </div>
+
+            <div id="register-box" class="hidden space-y-3">
+                <input type="text" id="reg-name" placeholder="Full Name" class="input-field">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="tel" id="reg-phone" placeholder="Phone (10 Digits)" class="input-field">
+                    <input type="email" id="reg-email" placeholder="Email Address" class="input-field">
+                </div>
+                <input type="password" id="reg-pass" placeholder="Create Password" class="input-field">
+                <div class="grid grid-cols-3 gap-2">
+                    <input type="number" id="reg-age" placeholder="Age" class="input-field text-center">
+                    <select id="reg-gender" class="input-field text-xs"><option value="Male">Male</option><option value="Female">Female</option></select>
+                    <select id="reg-blood" class="input-field text-xs"><option value="A+">A+</option><option value="B+">B+</option><option value="O+">O+</option></select>
+                </div>
+                <select id="reg-sport" class="input-field text-sm" onchange="updateSkillTree()">
+                    <option value="">-- Choose Primary Sport --</option>
+                    <option value="Cricket">Cricket</option><option value="Football">Football</option><option value="Chess">Chess</option>
+                </select>
+                <button onclick="handleRegister()" id="reg-btn" class="w-full py-4 btn-pro text-white rounded-xl">Create Account</button>
+                <p class="text-center text-xs text-slate-500">Member? <span onclick="toggleAuth(true)" class="text-blue-400 cursor-pointer underline">Login</span></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-content" class="max-w-2xl mx-auto px-4 hidden">
+        <header class="py-6 flex justify-between items-center border-b border-slate-800/50 mb-6">
+            <h1 class="text-2xl font-black sport-italic italic text-white tracking-tighter">SQUAD<span class="text-blue-500">UP</span></h1>
+            <button onclick="logout()" class="text-[10px] text-red-400 font-bold uppercase underline">Logout</button>
+        </header>
+
+        <div class="flex justify-between border-b border-slate-800 mb-8">
+            <button onclick="switchTab('fixtures')" id="tab-fixtures" class="tab-btn tab-active">Fixtures</button>
+            <button onclick="switchTab('leaderboard')" id="tab-leaderboard" class="tab-btn">Rankings</button>
+            <button onclick="switchTab('ratings')" id="tab-ratings" class="tab-btn text-yellow-500">Rate Players</button>
+        </div>
+
+        <div id="view-fixtures" class="space-y-12">
+            <section>
+                <h2 class="text-sm font-black text-green-400 sport-italic mb-4 tracking-widest">🌳 Outdoor Games</h2>
+                <div class="space-y-4">
+                    <div class="glass-card p-5 rounded-2xl flex justify-between items-center">
+                        <div><h3 class="text-lg font-black text-white sport-italic">Football 5v5</h3><p class="text-[10px] text-slate-400">Parnasree Ground</p></div>
+                        <button onclick="openBooking('Football', 'Parnasree Ground')" class="px-6 py-2 btn-pro text-white font-bold text-xs rounded-lg">Book</button>
+                    </div>
+                    <div class="glass-card p-5 rounded-2xl flex justify-between items-center">
+                        <div><h3 class="text-lg font-black text-white sport-italic">Cricket 8v8</h3><p class="text-[10px] text-slate-400">Behala Turf</p></div>
+                        <button onclick="openBooking('Cricket', 'Behala Turf')" class="px-6 py-2 btn-pro text-white font-bold text-xs rounded-lg">Book</button>
+                    </div>
+                    <div class="glass-card p-5 rounded-2xl flex justify-between items-center opacity-60">
+                        <div><span class="coming-soon">Upcoming</span><h3 class="text-lg font-black text-slate-400 sport-italic">Tennis Doubles</h3></div>
+                        <span class="text-[10px] font-black text-slate-500">TBD</span>
+                    </div>
+                </div>
+            </section>
+            <section>
+                <h2 class="text-sm font-black text-blue-400 sport-italic mb-4 tracking-widest">🏟️ Indoor Arenas</h2>
+                <div class="space-y-4">
+                    <div class="glass-card p-5 rounded-2xl flex justify-between items-center">
+                        <div><h3 class="text-lg font-black text-white sport-italic">Pro Chess</h3><p class="text-[10px] text-slate-400">SquadUp HQ</p></div>
+                        <button onclick="openBooking('Chess', 'SquadUp HQ')" class="px-6 py-2 bg-slate-800 text-white font-bold text-xs rounded-lg">Book</button>
+                    </div>
+                    <div class="glass-card p-5 rounded-2xl flex justify-between items-center opacity-60">
+                        <div><span class="coming-soon">Upcoming</span><h3 class="text-lg font-black text-slate-400 sport-italic">Table Tennis</h3></div>
+                        <span class="text-[10px] font-black text-slate-500">TBD</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div id="booking-modal" class="hidden fixed inset-0 z-[200] flex items-center justify-center p-4">
+        <div class="glass-card rounded-[2.5rem] w-full max-w-sm p-8 text-center space-y-4 shadow-2xl">
+            <h2 class="text-2xl font-black sport-italic text-white italic" id="modal-title">Confirm Spot</h2>
+            <select id="booking-gear" class="input-field text-sm" onchange="toggleRentalInput()">
+                <option value="Own Gear">Own Gear</option>
+                <option value="Need Gear">Rent Gear</option>
+                <option value="Renting Out">Renting Out Extras</option>
+            </select>
+            <input type="text" id="rental-item" placeholder="What gear?" class="input-field text-xs hidden">
+            <select id="payment-mode" class="input-field text-sm text-green-400 font-bold" onchange="toggleUPI()">
+                <option value="Cash">Cash at Venue</option><option value="UPI">UPI Payment</option>
+            </select>
+            <div id="upi-details" class="hidden text-green-400 font-black text-sm p-2 bg-slate-950 rounded-lg">8777096107@upi</div>
+            <button onclick="finishBooking()" class="w-full py-4 btn-pro text-white rounded-xl">Confirm Entry</button>
+            <button onclick="closeModal()" class="text-[10px] text-slate-400 uppercase underline">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbzFZxoX8Gu_kG5Z-fvnKyRQIkWm7K0XrGlADUiEFemBTw9rBwuTzxq3xCldS0WaCwNs/exec';
+        let currentSport = "";
+
+        function toggleAuth(isLogin) {
+            document.getElementById('login-box').classList.toggle('hidden', !isLogin);
+            document.getElementById('register-box').classList.toggle('hidden', isLogin);
+            document.getElementById('auth-title').innerText = isLogin ? "Player Login" : "New Player Registration";
+        }
+
+        function handleLogin() {
+            const id = document.getElementById('login-id').value;
+            const pass = document.getElementById('login-pass').value;
+            if(!id || !pass) return alert("Enter credentials");
+            fetch(`${scriptURL}?action=login&loginId=${id}&password=${pass}`).then(r => r.json()).then(res => {
+                if(res.status === "success") {
+                    localStorage.setItem('squadup_profile', JSON.stringify(res.user));
+                    location.reload();
+                } else alert(res.msg);
+            });
+        }
+
+        function handleRegister() {
+            const profile = { 
+                action: 'register',
+                name: document.getElementById('reg-name').value, 
+                phone: document.getElementById('reg-phone').value, 
+                email: document.getElementById('reg-email').value, 
+                password: document.getElementById('reg-pass').value, 
+                age: document.getElementById('reg-age').value, 
+                gender: document.getElementById('reg-gender').value, 
+                bloodGroup: document.getElementById('reg-blood').value, 
+                sport: document.getElementById('reg-sport').value 
+            };
+            if(profile.phone.length !== 10 || !profile.password) return alert("Valid Phone and Password required.");
+            const fd = new FormData(); for(let k in profile) fd.append(k, profile[k]);
+            fetch(scriptURL, { method: 'POST', body: fd, mode: 'no-cors' }).then(() => {
+                alert("Account Created! Please Login.");
+                toggleAuth(true);
+            });
+        }
+
+        function openBooking(sport, venue) {
+            currentSport = sport;
+            const modal = document.getElementById('booking-modal');
+            let img = sport === 'Football' ? "https://images.unsplash.com/photo-1574629810360-7efbbe195018" : "https://images.unsplash.com/photo-1531415074968-036ba1b575da";
+            modal.style.backgroundImage = `linear-gradient(rgba(2, 6, 23, 0.9), rgba(2, 6, 23, 0.8)), url('${img}?q=80&w=1000')`;
+            modal.classList.remove('hidden');
+        }
+
+        function finishBooking() {
+            const p = JSON.parse(localStorage.getItem('squadup_profile'));
+            const gear = document.getElementById('booking-gear').value;
+            const pay = document.getElementById('payment-mode').value;
+            const fd = new FormData();
+            fd.append('action', 'book'); fd.append('name', p.name); fd.append('phone', p.phone); fd.append('game', currentSport); fd.append('gear', `${gear} | ${pay}`);
+            fetch(scriptURL, { method: 'POST', body: fd, mode: 'no-cors' }).then(() => { alert("Secured!"); location.reload(); });
+        }
+
+        function toggleUPI() { document.getElementById('upi-details').classList.toggle('hidden', document.getElementById('payment-mode').value !== 'UPI'); }
+        function toggleRentalInput() { document.getElementById('rental-item').classList.toggle('hidden', document.getElementById('booking-gear').value !== 'Renting Out'); }
+        function closeModal() { document.getElementById('booking-modal').classList.add('hidden'); }
+        function logout() { localStorage.removeItem('squadup_profile'); location.reload(); }
+        window.onload = () => { if(localStorage.getItem('squadup_profile')) { document.getElementById('auth-overlay').style.display = 'none'; document.getElementById('main-content').classList.remove('hidden'); } };
+    </script>
+</body>
+</html>
